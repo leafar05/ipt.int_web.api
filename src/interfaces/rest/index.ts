@@ -15,6 +15,7 @@ const openApiDocument = JSON.parse(readFileSync(path.join(__dirname, 'openapi.js
 export function initRestApp(useCases: UseCases): Server {
   const app = express();
 
+  app.set('trust proxy', 1);
   app.use(cors({
     origin: '*',
     methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],

@@ -24,11 +24,13 @@ PORT=3000
 MONGODB_URI=mongodb://localhost:27017
 MONGODB_DATABASE=generic_api
 GOOGLE_CLIENT_ID=your-google-oauth-web-client-id
+ADMIN_EMAILS=
+AUTH_JWT_SECRET=
 ```
 
 When `MONGODB_URI` is not set, the API uses an in-memory repository. Do not commit `.env` or place database credentials in the Dockerfile.
 
-The API requires `GOOGLE_CLIENT_ID` at startup. It is the public OAuth 2.0 **Web application** client ID used by the frontend. The API validates Google's signed ID tokens against Google's public signing keys and this audience; no client secret is needed by the API.
+The API requires `GOOGLE_CLIENT_ID` at startup. It is the public OAuth 2.0 **Web application** client ID used by the frontend. The API validates Google's signed ID tokens against Google's public signing keys and this audience; no client secret is needed by the API. Set `ADMIN_EMAILS` to a comma-separated server-side allowlist of administrator accounts; all other Google users receive a normal profile by default. An administrator may create password accounts; an account whose email is on this allowlist also receives the admin role. Set `AUTH_JWT_SECRET` to a unique random secret of at least 32 bytes to enable signed eight-hour sessions for password accounts. Generate one with `node -e "console.log(require('node:crypto').randomBytes(48).toString('base64'))"` and keep it private. Without this secret, Google sign-in still works, but password-account sign-in and creation are disabled.
 
 ### Google sign-in setup
 
@@ -42,7 +44,7 @@ Google OAuth sign-in has no charge for this use. You do not need to create an En
 
 The IPT email domain is currently Microsoft-managed, not necessarily a Google Workspace domain. Students can use Google sign-in with an `@ipt.pt` address only if that address is registered and verified as a Google Account. Without Google Workspace, Google will not issue the `hd` (hosted-domain) claim, so the API allows the verified email suffix but cannot prove that the account is managed by IPT. If IPT requires organization-managed identities, an administrator must enable Google Workspace/Cloud Identity for `ipt.pt`, or provide access to an identity provider that supports the existing Microsoft accounts.
 
-The API does not create an application login page or session. Swagger UI displays a Google sign-in button; after sign-in, it authorizes API requests with the resulting Google ID token. `/health`, `/docs`, and `/openapi.json` remain public; all CRUD endpoints require the Google ID token.
+The authenticated `GET /auth/me` endpoint creates Google profiles on first access and returns the role assigned by the API. `POST /auth/login` supports email/password accounts created by an administrator; public account registration is not available. Passwords are hashed with scrypt, and login attempts are rate-limited. Administrators create accounts through the protected `POST /admin/accounts` endpoint. The generic `/classes/{entity}` endpoints also require an administrator profile; `/{entity}` remains scoped to the authenticated user's own records. User profiles and password hashes are stored separately from generic collections and cannot be changed through generic CRUD endpoints. `/health`, `/docs`, `/openapi.json`, and `/auth/login` are public; profile and data endpoints require a valid Google ID token or API-issued session token.
 
 For MongoDB Atlas, use a connection string such as:
 
@@ -127,13 +129,16 @@ Local URLs:
 
 Production Swagger UI:
 
-- https://ipt-int-web-api.onrender.com/docs
+- https://ipt-int-web-api-zhou.onrender.com/docs
 
 ## Endpoints
 
 | Method | Endpoint | Description |
 | --- | --- | --- |
 | `GET` | `/health` | Check API health |
+| `POST` | `/auth/login` | Sign in with an administrator-created email/password account |
+| `GET` | `/auth/me` | Create or return the authenticated user's profile and role |
+| `POST` | `/admin/accounts` | Create a password account (administrator only; allowlisted emails receive the admin role) |
 | `GET` | `/classes/:entity/page?page=1&size=20` | List a page of records |
 | `GET` | `/classes/:entity/count` | Count records matching filters |
 | `GET` | `/classes/:entity/:id` | Get one record |
@@ -149,7 +154,7 @@ Production Swagger UI:
 
 Entity names must start with a letter and contain only letters, numbers, underscores, or hyphens. MongoDB stores class collections with the `classes_` prefix (for example, `/classes/music` uses `classes_music`) and student collections with the authenticated JWT `sub` claim as the prefix (for example, a token with `sub: "12345"` uses `12345_car` for `/car`). When MongoDB is not configured, the same API uses isolated in-memory collections.
 
-All CRUD endpoints require a Google ID token. Student-owned endpoints use the token's verified `sub` claim and do not accept a student identifier in the URL. `/health`, `/docs`, and `/openapi.json` remain public.
+`/auth/login` is public and exchanges an administrator-created email/password account for an API session token. All other data endpoints require a valid Google ID token or API-issued session token. `/classes/{entity}` endpoints require an administrator profile; `/{entity}` endpoints remain scoped to the authenticated user's verified `sub` and do not accept a student identifier in the URL. `/health`, `/docs`, `/openapi.json`, and `/auth/login` are public.
 
 Paginated list endpoints accept `page` (1-based, default `1`), `size` (default `20`, maximum `100`), `sort` (for example, `sort=timestamp:desc,location:asc`), and filters under `filter`. Filters support scalar equality, arrays (matched with MongoDB `$in` semantics), nested fields, and the allowlisted operators `$eq`, `$ne`, `$gt`, `$gte`, `$lt`, `$lte`, `$in`, `$nin`, and `$exists`. For example, `filter[location][$exists]=true` checks for a present field, and `filter[timestamp][$gt]=2026-01-02` compares against a date value. URL-encode brackets and dollar signs when constructing requests. The matching `/count` endpoint accepts the same filters and ignores pagination and sort parameters. There is no unpaginated collection-list endpoint.
 
@@ -198,5 +203,7 @@ Create a Render Web Service using the repository's `Dockerfile`. Add these envir
 - `MONGODB_DATABASE`
 - `PORT` if required by the deployment configuration
 - `GOOGLE_CLIENT_ID`
+- `ADMIN_EMAILS` (comma-separated Google account emails to grant administrator access)
+- `AUTH_JWT_SECRET` (at least 32 random bytes, required for password accounts)
 
 For MongoDB Atlas, allow the Render service to connect in Atlas **Network Access** and verify that the database user, password and cluster hostname are correct. Never disable TLS certificate validation.

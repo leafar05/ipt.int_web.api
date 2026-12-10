@@ -29,6 +29,7 @@ const document = swaggerJSDoc({
   },
   apis: [
     path.join(rootDirectory, 'src/interfaces/rest/controllers/GenericController.ts'),
+    path.join(rootDirectory, 'src/interfaces/rest/controllers/UserController.ts'),
     path.join(rootDirectory, 'src/interfaces/rest/index.ts'),
   ],
 });

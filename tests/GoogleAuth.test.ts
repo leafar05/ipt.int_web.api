@@ -94,6 +94,7 @@ describe('Google authorization middleware', () => {
       subject: 'google-account-subject',
       email: 'student@ipt.pt',
       hostedDomain: 'ipt.pt',
+      authProvider: 'google',
     });
     expect(response.status).not.toHaveBeenCalled();
     expect(next).toHaveBeenCalledTimes(1);
@@ -144,6 +145,7 @@ describe('Google authorization middleware', () => {
       subject: 'google-account-subject',
       email: 'student@ipt.pt',
       hostedDomain: undefined,
+      authProvider: 'google',
     });
     expect(next).toHaveBeenCalledTimes(1);
   });
