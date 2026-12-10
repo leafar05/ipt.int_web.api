@@ -102,8 +102,7 @@ describe('Google authorization middleware', () => {
 
   it.each([
     ['unverified email', { email_verified: false }],
-    ['non-IPT email', { email: 'student@ipt.pt.evil.test' }],
-    ['different Workspace domain', { hd: 'example.com' }],
+    ['missing email', { email: undefined }],
   ])('rejects accounts with %s', async (_description, claims) => {
     const request = makeRequest('Bearer google-id-token');
     const response = makeResponse();
@@ -126,14 +125,14 @@ describe('Google authorization middleware', () => {
     expect(next).not.toHaveBeenCalled();
   });
 
-  it('accepts a Google-verified IPT address without a Workspace hosted-domain claim', async () => {
+  it('accepts a Google-verified Gmail address', async () => {
     const request = makeRequest('Bearer google-id-token');
     const response = makeResponse();
     const next = jest.fn() as NextFunction;
     jest.mocked(jwtVerify).mockResolvedValue({
       payload: {
         sub: 'google-account-subject',
-        email: 'student@ipt.pt',
+        email: 'driver@gmail.com',
         email_verified: true,
       },
       protectedHeader: { alg: 'RS256' },
@@ -143,7 +142,7 @@ describe('Google authorization middleware', () => {
 
     expect(request.auth).toEqual({
       subject: 'google-account-subject',
-      email: 'student@ipt.pt',
+      email: 'driver@gmail.com',
       hostedDomain: undefined,
       authProvider: 'google',
     });

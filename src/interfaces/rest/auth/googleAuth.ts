@@ -126,9 +126,7 @@ export function createGoogleAuthMiddleware(config = loadGoogleAuthConfig()): Req
     if (
       typeof subject !== 'string' ||
       typeof email !== 'string' ||
-      payload.email_verified !== true ||
-      !email.toLocaleLowerCase().endsWith('@ipt.pt') ||
-      (hostedDomain !== undefined && hostedDomain !== 'ipt.pt')
+      payload.email_verified !== true
     ) {
       response.status(403).json({ error: 'A Google-verified account is required' });
       return;
