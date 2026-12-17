@@ -213,7 +213,7 @@ export default class GenericController {
   };
 
   createParkingSettings = async (request: Request, response: Response): Promise<void> => {
-    await this.upsertParkingSettings(request, response);
+    await this.createInCollection(request as Request<GenericParams>, response, 'parking_settings');
   };
 
   private async createInCollection(
@@ -253,22 +253,8 @@ export default class GenericController {
   };
 
   updateParkingSettings = async (request: Request, response: Response): Promise<void> => {
-    await this.upsertParkingSettings(request, response);
+    await this.updateInCollection(request as Request<GenericParams>, response, 'parking_settings');
   };
-
-  private async upsertParkingSettings(request: Request, response: Response): Promise<void> {
-    const settings = await this.useCases.generic.list('parking_settings', {
-      page: 1,
-      size: 1,
-      filters: {},
-    });
-    const value = this.requestBody(request.body);
-    const settingsId = settings[0]?.id;
-    const saved = typeof settingsId === 'string'
-      ? await this.useCases.generic.update('parking_settings', settingsId, value)
-      : await this.useCases.generic.create('parking_settings', value);
-    response.status(typeof settingsId === 'string' ? 200 : 201).json(saved);
-  }
 
   private async updateInCollection(
     request: Request<GenericParams>,
