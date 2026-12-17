@@ -26,10 +26,6 @@ export default function createRoutes(controller: Controllers, authenticate: Requ
   router.put('/classes/:entity/:id', controller.generic.update);
   router.delete('/classes/:entity/:id', controller.generic.delete);
 
-  router.get('/parking_settings/page', controller.generic.listParkingSettings);
-  router.post('/parking_settings', controller.users.requireAdmin, controller.generic.createParkingSettings);
-  router.put('/parking_settings/:id', controller.users.requireAdmin, controller.generic.updateParkingSettings);
-
   router.get('/:entity/page', controller.generic.listStudent);
   router.get('/:entity/count', controller.generic.countStudent);
   router.get('/:entity/:id', controller.generic.getStudent);

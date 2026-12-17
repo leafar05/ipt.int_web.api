@@ -80,10 +80,6 @@ export default class GenericController {
     await this.listFromCollection(request, response, this.collectionName(request.params, request.auth!.subject));
   };
 
-  listParkingSettings = async (request: Request, response: Response): Promise<void> => {
-    await this.listFromCollection(request as Request<GenericParams>, response, 'parking_settings');
-  };
-
   private async listFromCollection(
     request: Request<GenericParams>,
     response: Response,
@@ -212,10 +208,6 @@ export default class GenericController {
     await this.createInCollection(request, response, this.collectionName(request.params, request.auth!.subject));
   };
 
-  createParkingSettings = async (request: Request, response: Response): Promise<void> => {
-    await this.createInCollection(request as Request<GenericParams>, response, 'parking_settings');
-  };
-
   private async createInCollection(
     request: Request<GenericParams>,
     response: Response,
@@ -250,10 +242,6 @@ export default class GenericController {
 
   updateStudent = async (request: Request<GenericParams>, response: Response): Promise<void> => {
     await this.updateInCollection(request, response, this.collectionName(request.params, request.auth!.subject));
-  };
-
-  updateParkingSettings = async (request: Request, response: Response): Promise<void> => {
-    await this.updateInCollection(request as Request<GenericParams>, response, 'parking_settings');
   };
 
   private async updateInCollection(
