@@ -20,6 +20,9 @@ describe('administrator route protection', () => {
         create: genericHandler,
         update: genericHandler,
         delete: genericHandler,
+        listParkingSettings: genericHandler,
+        createParkingSettings: genericHandler,
+        updateParkingSettings: genericHandler,
         listStudent,
         countStudent: genericHandler,
         getStudent: genericHandler,
@@ -56,6 +59,12 @@ describe('administrator route protection', () => {
       const userResponse = await fetch(`${baseUrl}/parking_sessions/page`);
       expect(userResponse.status).toBe(200);
       expect(listStudent).toHaveBeenCalledTimes(1);
+
+      const settingsResponse = await fetch(`${baseUrl}/parking_settings/page`);
+      expect(settingsResponse.status).toBe(200);
+
+      const settingsWriteResponse = await fetch(`${baseUrl}/parking_settings`, { method: 'POST' });
+      expect(settingsWriteResponse.status).toBe(403);
     } finally {
       await new Promise<void>((resolve, reject) => {
         server.close((error) => error ? reject(error) : resolve());
