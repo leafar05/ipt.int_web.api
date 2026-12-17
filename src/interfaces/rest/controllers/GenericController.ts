@@ -25,7 +25,7 @@ export default class GenericController {
 
   /**
    * @openapi
-   * /classes/{entity}/page:
+   * /{entity}/page:
    *   get:
    *     summary: List records in a collection
    *     tags: [Generic]
@@ -72,9 +72,6 @@ export default class GenericController {
   *                 size:
   *                   type: integer
    */
-  list = async (request: Request<GenericParams>, response: Response): Promise<void> => {
-    await this.listFromCollection(request, response, this.collectionName(request.params));
-  };
 
   listStudent = async (request: Request<GenericParams>, response: Response): Promise<void> => {
     await this.listFromCollection(request, response, this.collectionName(request.params, request.auth!.subject));
@@ -92,7 +89,7 @@ export default class GenericController {
 
   /**
    * @openapi
-   * /classes/{entity}/count:
+   * /{entity}/count:
    *   get:
    *     summary: Count records in a collection
    *     tags: [Generic]
@@ -124,10 +121,6 @@ export default class GenericController {
    *                   type: integer
    *                   example: 42
    */
-  count = async (request: Request<GenericParams>, response: Response): Promise<void> => {
-    await this.countFromCollection(request, response, this.collectionName(request.params));
-  };
-
   countStudent = async (request: Request<GenericParams>, response: Response): Promise<void> => {
     await this.countFromCollection(request, response, this.collectionName(request.params, request.auth!.subject));
   };
@@ -143,7 +136,7 @@ export default class GenericController {
 
   /**
    * @openapi
-   * /classes/{entity}/{id}:
+   * /{entity}/{id}:
    *   get:
    *     summary: Get a record by id
    *     tags: [Generic]
@@ -158,10 +151,6 @@ export default class GenericController {
    *             schema: { $ref: '#/components/schemas/GenericRecord' }
    *       404: { description: Record not found }
    */
-  get = async (request: Request<GenericParams>, response: Response): Promise<void> => {
-    await this.getFromCollection(request, response, this.collectionName(request.params));
-  };
-
   getStudent = async (request: Request<GenericParams>, response: Response): Promise<void> => {
     await this.getFromCollection(request, response, this.collectionName(request.params, request.auth!.subject));
   };
@@ -181,7 +170,7 @@ export default class GenericController {
 
   /**
    * @openapi
-   * /classes/{entity}:
+   * /{entity}:
    *   post:
    *     summary: Create a record in a collection
    *     tags: [Generic]
@@ -200,10 +189,6 @@ export default class GenericController {
    *             schema: { $ref: '#/components/schemas/GenericRecord' }
    *       400: { description: Invalid entity or request body }
    */
-  create = async (request: Request<GenericParams>, response: Response): Promise<void> => {
-    await this.createInCollection(request, response, this.collectionName(request.params));
-  };
-
   createStudent = async (request: Request<GenericParams>, response: Response): Promise<void> => {
     await this.createInCollection(request, response, this.collectionName(request.params, request.auth!.subject));
   };
@@ -220,7 +205,7 @@ export default class GenericController {
 
   /**
    * @openapi
-   * /classes/{entity}/{id}:
+   * /{entity}/{id}:
    *   put:
    *     summary: Update a record
    *     tags: [Generic]
@@ -236,10 +221,6 @@ export default class GenericController {
    *       200: { description: Record updated }
    *       404: { description: Record not found }
    */
-  update = async (request: Request<GenericParams>, response: Response): Promise<void> => {
-    await this.updateInCollection(request, response, this.collectionName(request.params));
-  };
-
   updateStudent = async (request: Request<GenericParams>, response: Response): Promise<void> => {
     await this.updateInCollection(request, response, this.collectionName(request.params, request.auth!.subject));
   };
@@ -263,7 +244,7 @@ export default class GenericController {
 
   /**
    * @openapi
-   * /classes/{entity}/{id}:
+   * /{entity}/{id}:
    *   delete:
    *     summary: Delete a record
    *     tags: [Generic]
@@ -274,10 +255,6 @@ export default class GenericController {
    *       204: { description: Record deleted }
    *       404: { description: Record not found }
    */
-  delete = async (request: Request<GenericParams>, response: Response): Promise<void> => {
-    await this.deleteFromCollection(request, response, this.collectionName(request.params));
-  };
-
   deleteStudent = async (request: Request<GenericParams>, response: Response): Promise<void> => {
     await this.deleteFromCollection(request, response, this.collectionName(request.params, request.auth!.subject));
   };
@@ -299,7 +276,7 @@ export default class GenericController {
    * @openapi
    * /{entity}/page:
    *   get:
-   *     summary: List records owned by a student
+   *     summary: List records in the shared entity collection
    *     tags: [Generic]
    *     parameters:
    *       - { name: entity, in: path, required: true, schema: { type: string } }
@@ -326,7 +303,7 @@ export default class GenericController {
    *       200: { description: Student records found }
    * /{entity}/count:
    *   get:
-   *     summary: Count student-owned records matching filters
+   *     summary: Count records in the shared entity collection
    *     tags: [Generic]
    *     parameters:
    *       - { name: entity, in: path, required: true, schema: { type: string } }
@@ -335,7 +312,7 @@ export default class GenericController {
    *       200: { description: Matching student records counted }
    * /{entity}:
    *   post:
-   *     summary: Create a student-owned record
+   *     summary: Create a record in the shared entity collection
    *     tags: [Generic]
    *     parameters:
    *       - { name: entity, in: path, required: true, schema: { type: string } }
@@ -348,7 +325,7 @@ export default class GenericController {
    *       201: { description: Student record created }
    * /{entity}/{id}:
    *   get:
-   *     summary: Get a student-owned record
+   *     summary: Get a record from the shared entity collection
    *     tags: [Generic]
    *     parameters:
    *       - { name: entity, in: path, required: true, schema: { type: string } }
@@ -357,7 +334,7 @@ export default class GenericController {
    *       200: { description: Student record found }
    *       404: { description: Record not found }
    *   put:
-   *     summary: Update a student-owned record
+   *     summary: Update a record in the shared entity collection
    *     tags: [Generic]
    *     parameters:
    *       - { name: entity, in: path, required: true, schema: { type: string } }
@@ -371,7 +348,7 @@ export default class GenericController {
    *       200: { description: Student record updated }
    *       404: { description: Record not found }
    *   delete:
-   *     summary: Delete a student-owned record
+   *     summary: Delete a record from the shared entity collection
    *     tags: [Generic]
    *     parameters:
    *       - { name: entity, in: path, required: true, schema: { type: string } }
@@ -390,13 +367,12 @@ export default class GenericController {
   }
 
   
-  private collectionName(params: GenericParams, studentId?: string): string {
+  private collectionName(params: GenericParams, _studentId?: string): string {
     const entity = params.entity;
     if (!/^[A-Za-z][A-Za-z0-9_-]{0,62}$/.test(entity)) {
       throw new Error('Entity must start with a letter and contain only letters, numbers, underscores, or hyphens');
     }
-    if (studentId === undefined) return `classes_${entity}`;
-    return `${studentId}_${entity}`;
+    return entity;
   }
 
   private pageOptions(query: Record<string, unknown>): GenericPageOptions {

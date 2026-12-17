@@ -2,8 +2,8 @@ import express, { RequestHandler } from 'express';
 import type Controllers from '../src/interfaces/rest/controllers';
 import createRoutes from '../src/interfaces/rest/routes';
 
-describe('administrator route protection', () => {
-  it('protects shared class collections and preserves user-owned entity routes', async () => {
+describe('generic routes', () => {
+  it('does not register /classes routes and preserves shared entity routes', async () => {
     const genericHandler: RequestHandler = (_request, response) => {
       response.status(200).json({ ok: true });
     };
@@ -50,7 +50,7 @@ describe('administrator route protection', () => {
       const baseUrl = `http://127.0.0.1:${address.port}`;
 
       const classResponse = await fetch(`${baseUrl}/classes/parking_sessions/page`);
-      expect(classResponse.status).toBe(403);
+      expect(classResponse.status).toBe(404);
       expect(list).not.toHaveBeenCalled();
 
       const userResponse = await fetch(`${baseUrl}/parking_sessions/page`);

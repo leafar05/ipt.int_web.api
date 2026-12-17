@@ -18,14 +18,6 @@ export default function createRoutes(controller: Controllers, authenticate: Requ
   router.get('/auth/me', controller.users.me);
   router.post('/admin/accounts', controller.users.requireAdmin, controller.users.createPasswordAccount);
 
-  router.use('/classes', controller.users.requireAdmin);
-  router.get('/classes/:entity/page', controller.generic.list);
-  router.get('/classes/:entity/count', controller.generic.count);
-  router.get('/classes/:entity/:id', controller.generic.get);
-  router.post('/classes/:entity', controller.generic.create);
-  router.put('/classes/:entity/:id', controller.generic.update);
-  router.delete('/classes/:entity/:id', controller.generic.delete);
-
   router.get('/:entity/page', controller.generic.listStudent);
   router.get('/:entity/count', controller.generic.countStudent);
   router.get('/:entity/:id', controller.generic.getStudent);

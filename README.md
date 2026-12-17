@@ -44,7 +44,7 @@ Google OAuth sign-in has no charge for this use. You do not need to create an En
 
 Google account domains do not determine the application role: any account with a valid Google ID token and verified email can sign in and receives a normal profile unless its email is in `ADMIN_EMAILS`. If the OAuth consent screen is in External testing mode, add each account as a test user; an Internal audience remains limited to the configured Workspace organization.
 
-The authenticated `GET /auth/me` endpoint creates Google profiles on first access and returns the role assigned by the API. `POST /auth/login` supports email/password accounts created by an administrator; public account registration is not available. Passwords are hashed with scrypt, and login attempts are rate-limited. Administrators create accounts through the protected `POST /admin/accounts` endpoint. The generic `/classes/{entity}` endpoints also require an administrator profile; `/{entity}` remains scoped to the authenticated user's own records. User profiles and password hashes are stored separately from generic collections and cannot be changed through generic CRUD endpoints. `/health`, `/docs`, `/openapi.json`, and `/auth/login` are public; profile and data endpoints require a valid Google ID token or API-issued session token.
+The authenticated `GET /auth/me` endpoint creates Google profiles on first access and returns the role assigned by the API. `POST /auth/login` supports email/password accounts created by an administrator; public account registration is not available. Passwords are hashed with scrypt, and login attempts are rate-limited. Administrators create accounts through the protected `POST /admin/accounts` endpoint. Generic `/{entity}` endpoints share one MongoDB collection per entity across all authenticated users. User profiles and password hashes are stored separately from generic collections and cannot be changed through generic CRUD endpoints. `/health`, `/docs`, `/openapi.json`, and `/auth/login` are public; profile and data endpoints require a valid Google ID token or API-issued session token.
 
 For MongoDB Atlas, use a connection string such as:
 
@@ -139,34 +139,28 @@ Production Swagger UI:
 | `POST` | `/auth/login` | Sign in with an administrator-created email/password account |
 | `GET` | `/auth/me` | Create or return the authenticated user's profile and role |
 | `POST` | `/admin/accounts` | Create a password account (administrator only; allowlisted emails receive the admin role) |
-| `GET` | `/classes/:entity/page?page=1&size=20` | List a page of records |
-| `GET` | `/classes/:entity/count` | Count records matching filters |
-| `GET` | `/classes/:entity/:id` | Get one record |
-| `POST` | `/classes/:entity` | Create a record; MongoDB creates the collection on first insert |
-| `PUT` | `/classes/:entity/:id` | Update a record with the supplied fields |
-| `DELETE` | `/classes/:entity/:id` | Delete a record |
-| `GET` | `/:entity/page?page=1&size=20` | List a page of records owned by the authenticated student |
-| `GET` | `/:entity/count` | Count authenticated-student records matching filters |
-| `GET` | `/:entity/:id` | Get a record owned by the authenticated student |
-| `POST` | `/:entity` | Create a record owned by the authenticated student |
-| `PUT` | `/:entity/:id` | Update a record owned by the authenticated student |
-| `DELETE` | `/:entity/:id` | Delete a record owned by the authenticated student |
+| `GET` | `/:entity/page?page=1&size=20` | List a page of records from the shared entity collection |
+| `GET` | `/:entity/count` | Count records matching filters in the shared entity collection |
+| `GET` | `/:entity/:id` | Get one record from the shared entity collection |
+| `POST` | `/:entity` | Create a record; MongoDB creates the shared collection on first insert |
+| `PUT` | `/:entity/:id` | Update a record with the supplied fields |
+| `DELETE` | `/:entity/:id` | Delete a record |
 
-Entity names must start with a letter and contain only letters, numbers, underscores, or hyphens. MongoDB stores class collections with the `classes_` prefix (for example, `/classes/music` uses `classes_music`) and student collections with the authenticated JWT `sub` claim as the prefix (for example, a token with `sub: "12345"` uses `12345_car` for `/car`). When MongoDB is not configured, the same API uses isolated in-memory collections.
+Entity names must start with a letter and contain only letters, numbers, underscores, or hyphens. MongoDB stores each entity in a shared collection named from the entity (for example, `/music` uses `music`).
 
-`/auth/login` is public and exchanges an administrator-created email/password account for an API session token. All other data endpoints require a valid Google ID token or API-issued session token. `/classes/{entity}` endpoints require an administrator profile; `/{entity}` endpoints remain scoped to the authenticated user's verified `sub` and do not accept a student identifier in the URL. `/health`, `/docs`, `/openapi.json`, and `/auth/login` are public.
+`/auth/login` is public and exchanges an administrator-created email/password account for an API session token. All data endpoints require a valid Google ID token or API-issued session token. `/health`, `/docs`, `/openapi.json`, and `/auth/login` are public.
 
 Paginated list endpoints accept `page` (1-based, default `1`), `size` (default `20`, maximum `100`), `sort` (for example, `sort=timestamp:desc,location:asc`), and filters under `filter`. Filters support scalar equality, arrays (matched with MongoDB `$in` semantics), nested fields, and the allowlisted operators `$eq`, `$ne`, `$gt`, `$gte`, `$lt`, `$lte`, `$in`, `$nin`, and `$exists`. For example, `filter[location][$exists]=true` checks for a present field, and `filter[timestamp][$gt]=2026-01-02` compares against a date value. URL-encode brackets and dollar signs when constructing requests. The matching `/count` endpoint accepts the same filters and ignores pagination and sort parameters. There is no unpaginated collection-list endpoint.
 
 Create an artist:
 
 ```bash
-curl -X POST http://localhost:3000/classes/artist \
+curl -X POST http://localhost:3000/artist \
   -H "Content-Type: application/json" \
   -d '{"name":"Nina Simone","genre":"Jazz"}'
 ```
 
-Then list artists with `GET http://localhost:3000/classes/artist/page?page=1&size=20`. Use the returned `id` for item operations.
+Then list artists with `GET http://localhost:3000/artist/page?page=1&size=20`. Use the returned `id` for item operations.
 
 Students can use their student number as the route and collection prefix:
 
